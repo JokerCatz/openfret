@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>openfret — 智慧指板控制</title>
+<style>
+:root{color-scheme:dark;--bg:#14161a;--panel:#1d2025;--line:#2c3037;--fg:#e8eaed;--dim:#9aa0a6;--acc:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:12px;max-width:980px;margin-inline:auto}
+h1{font-size:18px;margin:4px 0 2px}h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:600}
+.sub{color:var(--dim);font-size:13px;margin-bottom:12px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+button,select,input{font:inherit;color:var(--fg);background:#262a31;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}button:active{background:#323843}
+button.pri{background:var(--acc);color:#052e16;border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+label{display:inline-flex;gap:6px;align-items:center;color:var(--dim)}
+input[type=checkbox]{min-height:0;width:18px;height:18px}
+#status{font-weight:600}.ok{color:var(--acc)}.bad{color:var(--warn)}
+.scroll{overflow-x:auto;padding-bottom:6px}
+table.fb{border-collapse:collapse;min-width:max-content}
+.fb th{font-weight:400;color:var(--dim);font-size:11px;padding:2px 0;text-align:center}
+.fb td{padding:0}
+.fb .sn{color:var(--dim);font-size:12px;padding-right:6px;text-align:right;position:sticky;left:0;background:var(--panel)}
+.cell{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;margin:1px;background:#20242a;cursor:pointer;display:block}
+.cell.on{background:var(--acc);border-color:var(--acc)}
+.cell.open{width:30px}
+.sbtn.on{background:var(--acc);color:#052e16;border-color:var(--acc)}
+pre{margin:0;background:#101215;border-radius:8px;padding:8px;height:150px;overflow:auto;font:12px/1.5 ui-monospace,monospace;color:#c8ccd0;white-space:pre-wrap}
+.note{color:var(--dim);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>openfret</h1>
+<div class="sub">Poputar / Populele 智慧指板的開放控制介面 · 純前端，資料不離開你的裝置</div>
+
+<section>
+  <h2>連線</h2>
+  <div class="row">
+    <button id="connect" class="pri">連線藍牙</button>
+    <button id="disc" disabled>中斷</button>
+    <label><input type="checkbox" id="showall"> 顯示所有裝置（T1/T2 名稱不明時用）</label>
+  </div>
+  <div class="row"><span id="status" class="bad">未連線</span><span id="batt" class="sub"></span></div>
+  <div class="note" id="support"></div>
+</section>
+
+<section>
+  <h2>指板 LED（點格子選位置）</h2>
+  <div class="row">
+    <label>模式
+      <select id="mode"><option value="left">左手 F1（按弦燈）</option><option value="striking">回饋 F5</option></select>
+    </label>
+    <label><input type="checkbox" id="auto" checked> 點擊即送出</label>
+    <button id="sendleft" class="pri">送出</button>
+    <button id="clear">全部熄滅</button>
+  </div>
+  <div class="scroll" style="margin-top:8px"><table class="fb" id="fb"></table></div>
+  <div class="note">列＝弦 1~6（哪條是粗弦請實測後回報）；欄＝格 0（空弦，F1 會略過）~24。</div>
+</section>
+
+<section>
+  <h2>右手（F2 / F3）與動畫</h2>
+  <div class="row" id="strs"></div>
+  <div class="row">
+    <label>時長 ms <input id="beat" type="number" value="500" min="0" step="20" style="width:90px"></label>
+    <button id="sendright">送出右手</button>
+    <button id="breath">呼吸燈</button>
+    <button id="merry2">旋轉燈 A</button>
+    <button id="merry3">旋轉燈 B</button>
+  </div>
+</section>
+
+<section>
+  <h2>原始封包</h2>
+  <div class="row">
+    <input id="raw" placeholder="例：F1 00 00 …（十六進位）" style="flex:1;min-width:200px">
+    <button id="sendraw">送出</button>
+  </div>
+  <div class="row" style="margin-top:8px"><pre id="log" style="flex:1"></pre></div>
+</section>
+
+<script type="module">
+import * as O from './openfret.js';
+const $ = (id) => document.getElementById(id);
+const dev = new O.Device();
+const sel = new Set();           // "s:f"
+const strSel = new Set();
+const log = (m) => { const l = $('log'); l.textContent += m + '\n'; l.scrollTop = l.scrollHeight; };
+
+$('support').textContent = navigator.bluetooth
+  ? '' : '此瀏覽器不支援 Web Bluetooth：請用 Android / 桌面版 Chrome 或 Edge；iPhone 請用 Bluefy。仍可預覽封包。';
+
+// fretboard
+const fb = $('fb');
+let h = '<tr><th></th>';
+for (let f = 0; f <= 24; f++) h += `<th>${f}</th>`;
+fb.innerHTML = h + '</tr>' + [1,2,3,4,5,6].map(s =>
+  `<tr><td class="sn">${s}</td>` + Array.from({length:25}, (_, f) =>
+    `<td><span class="cell${f===0?' open':''}" data-k="${s}:${f}"></span></td>`).join('') + '</tr>').join('');
+fb.addEventListener('click', (e) => {
+  const c = e.target.closest('.cell'); if (!c) return;
+  const k = c.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k);
+  c.classList.toggle('on', sel.has(k));
+  if ($('auto').checked) sendFrame();
+});
+const pairs = () => [...sel].map(k => k.split(':').map(Number));
+const frame = () => ($('mode').value === 'left' ? O.left : O.striking)(pairs());
+
+// right-hand string buttons
+$('strs').innerHTML = [1,2,3,4,5,6].map(s => `<button class="sbtn" data-s="${s}">弦 ${s}</button>`).join('');
+$('strs').addEventListener('click', (e) => {
+  const b = e.target.closest('.sbtn'); if (!b) return;
+  const s = +b.dataset.s; strSel.has(s) ? strSel.delete(s) : strSel.add(s);
+  b.classList.toggle('on', strSel.has(s));
+});
+
+async function tx(u8) {
+  log('→ ' + O.hex(u8));
+  if (!dev.wr) return log('  (未連線，僅預覽)');
+  try { await dev.send(u8); } catch (e) { log('  ✗ ' + e.message); }
+}
+const sendFrame = () => tx(frame());
+
+$('sendleft').onclick = sendFrame;
+$('clear').onclick = () => { sel.clear(); document.querySelectorAll('.cell.on').forEach(c => c.classList.remove('on')); tx(O.clearAll()); };
+$('sendright').onclick = () => tx(O.right([...strSel], +$('beat').value || 0));
+$('breath').onclick = () => tx(O.breathing());
+$('merry2').onclick = () => tx(O.merryGoRound(2));
+$('merry3').onclick = () => tx(O.merryGoRound(3));
+$('sendraw').onclick = () => {
+  const b = $('raw').value.trim().split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 16));
+  if (!b.length || b.some(Number.isNaN)) return log('✗ 十六進位格式錯誤');
+  tx(Uint8Array.from(b));
+};
+
+dev.addEventListener('notify', (e) => {
+  const { raw, parsed } = e.detail; log('← ' + O.hex(raw));
+  if (parsed) $('batt').textContent = '電量原始值 ' + parsed.battery;
+});
+dev.addEventListener('warn', (e) => log('! ' + e.detail));
+dev.addEventListener('disconnect', () => { setConn(false); log('已中斷'); });
+function setConn(on, name) {
+  $('status').textContent = on ? '已連線：' + name : '未連線';
+  $('status').className = on ? 'ok' : 'bad';
+  $('connect').disabled = on; $('disc').disabled = !on;
+}
+$('connect').onclick = async () => {
+  try { const n = await dev.connect({ showAll: $('showall').checked }); setConn(true, n || '(無名稱)'); log('已連線 ' + n); }
+  catch (e) { log('✗ ' + e.message); }
+};
+$('disc').onclick = () => dev.disconnect();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Never publish: third-party binaries and their decompiled output
+apk/
+work/
+tools/
+__pycache__/
+*.pyc
+node_modules/
