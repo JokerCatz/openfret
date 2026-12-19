@@ -43,6 +43,8 @@ export function right(strings, beat = 0, capo = 0) {
 }
 export const breathing = () => Uint8Array.of(0xF4, 1, 0, 0, 0, 0, 0, 0);
 export const merryGoRound = (v = 2) => Uint8Array.of(0xF4, v, 0, 0, 0, 0, 0, 0);
+/** F4 04: fake spectrum / equalizer flicker (found by testing on hardware; not used by the vendor app code path we read) */
+export const spectrum = () => Uint8Array.of(0xF4, 4, 0, 0, 0, 0, 0, 0);
 export function parseNotify(d) {
   return d.length >= 5 && d[0] === 0x6F ? { battery: (d[3] << 8) | d[4] } : null;
 }

@@ -74,6 +74,11 @@ def merry_go_round(variant: int = 2) -> bytes:
     return bytes([0xF4, variant, 0, 0, 0, 0, 0, 0])
 
 
+def spectrum() -> bytes:
+    """F4 04: fake spectrum / equalizer flicker (found by testing on hardware)."""
+    return bytes([0xF4, 4, 0, 0, 0, 0, 0, 0])
+
+
 def clear_all() -> bytes:
     """Custom(2) == F1 + 18 zero bytes == left([]): all fret LEDs off (app sends it on end/pause/tuner)."""
     return bytes([0xF1] + [0] * 18)

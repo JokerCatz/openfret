@@ -78,6 +78,7 @@ pre{margin:0;background:#101215;border-radius:8px;padding:8px;height:150px;overf
   <div class="row">
     <label><input type="checkbox" id="sound"> 聲音（手機音量）</label>
     <label>跑馬燈文字 <input id="mtext" value="OPEN FRET" maxlength="24" style="width:150px"></label>
+    <label><input type="checkbox" id="flip" checked> 文字翻轉（演奏者視角）</label>
     <button id="stop" disabled>停止</button>
   </div>
   <div class="demos" id="demos" style="margin-top:8px"></div>
@@ -104,6 +105,7 @@ pre{margin:0;background:#101215;border-radius:8px;padding:8px;height:150px;overf
     <button id="breath">呼吸燈</button>
     <button id="merry2">旋轉燈 A</button>
     <button id="merry3">旋轉燈 B</button>
+    <button id="spec">頻譜閃動</button>
   </div>
 </section>
 
@@ -185,6 +187,7 @@ $('sendright').onclick = () => tx(O.right([...strSel], +$('beat').value || 0));
 $('breath').onclick = () => tx(O.breathing());
 $('merry2').onclick = () => tx(O.merryGoRound(2));
 $('merry3').onclick = () => tx(O.merryGoRound(3));
+$('spec').onclick = () => tx(O.spectrum());
 $('sendraw').onclick = () => {
   const b = $('raw').value.trim().split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 16));
   if (!b.length || b.some(Number.isNaN)) return log('✗ 十六進位格式錯誤');
@@ -199,7 +202,8 @@ const ctx = (signal) => ({
   strum: (strs, ms) => tx(O.right(strs, ms), { quiet: true }),
   note: (m, d) => { if ($('sound').checked) synth.note(m, d); },
   chord: (n) => { if ($('sound').checked) M.chordNotes(n).filter(x => x !== null).forEach((m, i) => setTimeout(() => synth.note(m, 1.6, .18), i * 45)); },
-  raw: (k) => tx(k === 'breathing' ? O.breathing() : O.merryGoRound(k === 'merry3' ? 3 : 2), { quiet: true }),
+  raw: (k) => tx(k === 'breathing' ? O.breathing() : k === 'spectrum' ? O.spectrum() : O.merryGoRound(k === 'merry3' ? 3 : 2), { quiet: true }),
+  flip: () => $('flip').checked,
   text: () => $('mtext').value || 'OPEN FRET',
 });
 async function runDemo(d) {

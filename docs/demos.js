@@ -81,7 +81,7 @@ export const DEMOS = [
       const cols = textColumns(c.text()); const W = c.frets;
       for (let x = -W; x < cols.length + 1; x++) {
         const pairs = [];
-        for (let f = 0; f < W; f++) { const col = cols[x + f]; if (col) col.forEach((v, y) => v && pairs.push([y + 1, f + 1])); }
+        for (let f = 0; f < W; f++) { const col = cols[x + f]; if (col) col.forEach((v, y) => v && pairs.push([c.flip() ? 6 - y : y + 1, f + 1])); }
         c.light(pairs); await sleep(140, c.signal);
       }
     } },
@@ -97,6 +97,6 @@ export const DEMOS = [
         await sleep(260, c.signal);
       }
     } },
-  { id: 'builtin', title: '內建動畫（呼吸 / 旋轉）', desc: '直接呼叫吉他韌體自帶的燈效。',
-    async run(c) { c.say('呼吸'); c.raw('breathing'); await sleep(4000, c.signal); c.say('旋轉 A'); c.raw('merry2'); await sleep(4000, c.signal); c.say('旋轉 B'); c.raw('merry3'); await sleep(4000, c.signal); } },
+  { id: 'builtin', title: '內建動畫（呼吸 / 旋轉 / 頻譜）', desc: '直接呼叫吉他韌體自帶的四種燈效。',
+    async run(c) { c.say('呼吸'); c.raw('breathing'); await sleep(4000, c.signal); c.say('旋轉 A'); c.raw('merry2'); await sleep(4000, c.signal); c.say('旋轉 B'); c.raw('merry3'); await sleep(4000, c.signal); c.say('頻譜閃動'); c.raw('spectrum'); await sleep(4000, c.signal); } },
 ];
