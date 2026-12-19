@@ -123,7 +123,7 @@ import { DEMOS } from './demos.js';
 const $ = (id) => document.getElementById(id);
 const dev = new O.Device(), synth = new M.Synth();
 const sel = new Set(), strSel = new Set();
-let frets = 12, demoAbort = null;
+let frets = 16, demoAbort = null;
 const log = (m) => { const l = $('log'); l.textContent += m + '\n'; if (l.textContent.length > 20000) l.textContent = l.textContent.slice(-12000); l.scrollTop = l.scrollHeight; };
 
 $('support').textContent = navigator.bluetooth ? ''
@@ -134,7 +134,7 @@ const fb = $('fb');
 fb.innerHTML = '<tr><th></th>' + Array.from({length:25}, (_, f) => `<th>${f}</th>`).join('') + '</tr>' +
   [1,2,3,4,5,6].map(s => `<tr><td class="sn">${s}</td>` + Array.from({length:25}, (_, f) =>
     `<td><span class="cell${f===0?' open':''}" data-k="${s}:${f}"></span></td>`).join('') + '</tr>').join('');
-$('frets').innerHTML = [5,7,9,12,15,17,19,22,24].map(n => `<option value="${n}"${n===12?' selected':''}>${n}</option>`).join('');
+$('frets').innerHTML = [5,7,9,12,15,16,17,19,22,24].map(n => `<option value="${n}"${n===16?' selected':''}>${n}</option>`).join('');
 function applyFrets() {
   frets = +$('frets').value;
   fb.querySelectorAll('.cell').forEach(c => c.classList.toggle('off', +c.dataset.k.split(':')[1] > frets));

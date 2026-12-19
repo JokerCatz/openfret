@@ -40,7 +40,7 @@ T('stop clears', writes.at(-1)[0] === 0xF1 && writes.at(-1).slice(1).every((b) =
 $('mtext').value = 'HI';
 d.querySelector('button[data-id="text"]').click(); await sleep(1500);
 const maxFret = Math.max(0, ...writes.filter((u) => u[0] === 0xF1).flatMap((u) => O.decodeGrid(u).map(([, ff]) => ff)));
-T('marquee within 12 frets', maxFret > 0 && maxFret <= 12, 'max=' + maxFret);
+T('marquee within 16 frets', maxFret > 0 && maxFret <= 16, 'max=' + maxFret);
 $('stop').click(); await sleep(100);
 // life + sweep run without throwing
 for (const id of ['life', 'sweep', 'sparkle', 'ode', 'scale', 'pent', 'builtin']) { d.querySelector(`button[data-id="${id}"]`).click(); await sleep(250); }
