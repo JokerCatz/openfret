@@ -76,3 +76,13 @@ export class Device extends EventTarget {
   }
   disconnect() { this.dev?.gatt?.disconnect(); }
 }
+
+/** Inverse of left()/striking(): bytes -> [[string,fret],...] (fret>=1). Used by the on-screen simulator. */
+export function decodeGrid(b) {
+  const out = [];
+  if (b.length !== 19) return out;
+  for (let s = 1; s <= 6; s++) for (let f = 1; f <= 24; f++) {
+    const [i, m] = cell(s, f); if (b[i] & m) out.push([s, f]);
+  }
+  return out;
+}

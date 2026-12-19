@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><body><pre id="out">running</pre>
+<iframe id="f" src="../docs/index.html" style="width:900px;height:900px"></iframe>
+<script type="module">
+import * as O from '../docs/openfret.js';
+const out = []; const T = (n, ok, extra = '') => out.push(`${ok ? 'PASS' : 'FAIL'} ${n} ${extra}`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const f = document.getElementById('f');
+await new Promise((r) => f.addEventListener('load', r));
+const w = f.contentWindow, d = w.document, $ = (id) => d.getElementById(id);
+const errs = []; w.addEventListener('error', (e) => errs.push(e.message)); w.addEventListener('unhandledrejection', (e) => errs.push('rej ' + e.reason));
+await sleep(300);
+// fake guitar
+const writes = [];
+const mkChar = () => ({ properties: { write: true }, writeValueWithResponse: async (u) => { writes.push(new Uint8Array(u)); }, writeValueWithoutResponse: async (u) => { writes.push(new Uint8Array(u)); },
+  startNotifications: async () => {}, addEventListener() {} });
+Object.defineProperty(w.navigator, 'bluetooth', { value: { requestDevice: async (o) => ({ name: 'poputar', _o: o, addEventListener() {},
+  gatt: { connect: async () => ({ getPrimaryService: async () => ({ getCharacteristic: async () => mkChar() }) }), disconnect() {} } }) } });
+$('connect').click(); await sleep(200);
+T('connected', $('status').textContent.includes('poputar'), $('status').textContent);
+// manual cell click -> F1 frame, string1 fret1
+writes.length = 0;
+d.querySelector('.cell[data-k="1:1"]').click(); await sleep(100);
+T('cell click sends F1', writes.length === 1 && writes[0][0] === 0xF1 && writes[0][16] === 0x80, O.hex(writes[0] || []));
+$('clear').click(); await sleep(100);
+T('clear', writes.at(-1).every((b, i) => b === (i ? 0 : 0xF1)));
+// chords demo
+writes.length = 0;
+d.querySelector('button[data-id="chords"]').click(); await sleep(400);
+const lefts = writes.filter((u) => u[0] === 0xF1), rights = writes.filter((u) => u[0] === 0xF2);
+const dec = O.decodeGrid(lefts.at(-1) || new Uint8Array(19)).map(([s, f]) => `${s}:${f}`).sort().join(',');
+T('chord C fingering', dec === '2:1,4:2,5:3', dec);
+T('chord C strum strings 5..1', rights.length >= 1 && rights[0][1] === ((1<<6)|(1<<5)|(1<<4)|(1<<3)|(1<<2)) , O.hex(rights[0] || []));
+T('say shows C', $('say').textContent === 'C', $('say').textContent);
+await sleep(2300);
+const dec2 = O.decodeGrid(writes.filter((u) => u[0] === 0xF1).at(-1)).map(([s, f]) => `${s}:${f}`).sort().join(',');
+T('second chord G', dec2 === '1:3,5:2,6:3', dec2);
+$('stop').click(); await sleep(200);
+T('stop clears', writes.at(-1)[0] === 0xF1 && writes.at(-1).slice(1).every((b) => b === 0), O.hex(writes.at(-1)));
+// text demo, frets=12 -> never lights beyond 12
+$('mtext').value = 'HI';
+d.querySelector('button[data-id="text"]').click(); await sleep(1500);
+const maxFret = Math.max(0, ...writes.filter((u) => u[0] === 0xF1).flatMap((u) => O.decodeGrid(u).map(([, ff]) => ff)));
+T('marquee within 12 frets', maxFret > 0 && maxFret <= 12, 'max=' + maxFret);
+$('stop').click(); await sleep(100);
+// life + sweep run without throwing
+for (const id of ['life', 'sweep', 'sparkle', 'ode', 'scale', 'pent', 'builtin']) { d.querySelector(`button[data-id="${id}"]`).click(); await sleep(250); }
+$('stop').click(); await sleep(100);
+T('builtin sent F4', writes.some((u) => u[0] === 0xF4));
+T('all demos started', true);
+T('no page errors', errs.length === 0, errs.join(' | '));
+document.getElementById('out').textContent = out.join('\n') + '\nDONE';
+</script>
