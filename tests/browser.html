@@ -8,7 +8,7 @@ const f = document.getElementById('f');
 await new Promise((r) => f.addEventListener('load', r));
 const w = f.contentWindow, d = w.document, $ = (id) => d.getElementById(id);
 const errs = []; w.addEventListener('error', (e) => errs.push(e.message)); w.addEventListener('unhandledrejection', (e) => errs.push('rej ' + e.reason));
-await sleep(300);
+await sleep(900);
 // fake guitar
 const writes = [];
 const mkChar = () => ({ properties: { write: true }, writeValueWithResponse: async (u) => { writes.push(new Uint8Array(u)); }, writeValueWithoutResponse: async (u) => { writes.push(new Uint8Array(u)); },
@@ -47,6 +47,14 @@ for (const id of ['life', 'sweep', 'sparkle', 'ode', 'scale', 'pent', 'builtin']
 $('stop').click(); await sleep(100);
 T('builtin sent F4', writes.some((u) => u[0] === 0xF4));
 T('all demos started', true);
+// language switch: zh-CN labels appear, state survives, no errors
+$('lang').value = 'zh-CN'; $('lang').dispatchEvent(new w.Event('change')); await sleep(500);
+T('zh-CN applied', d.querySelector('[data-i18n="conn.connect"]').textContent === '连接蓝牙' || d.querySelector('[data-i18n="conn.connect"]').textContent.includes('蓝牙'), d.querySelector('[data-i18n="conn.connect"]').textContent);
+T('status re-rendered in zh-CN', $('status').textContent.includes('已连接') || $('status').textContent.includes('poputar'), $('status').textContent);
+T('demo cards translated', d.querySelector('.card b').textContent.includes('和弦进行'), d.querySelector('.card b').textContent);
+$('lang').value = 'en'; $('lang').dispatchEvent(new w.Event('change')); await sleep(400);
+T('en applied', d.querySelector('.card b').textContent.startsWith('Chord progression'), d.querySelector('.card b').textContent);
+T('device table rendered', d.querySelectorAll('#devtable tr').length === 6);
 T('no page errors', errs.length === 0, errs.join(' | '));
 document.getElementById('out').textContent = out.join('\n') + '\nDONE';
 </script>

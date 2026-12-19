@@ -1,20 +1,53 @@
 # openfret
 
-Open, vendor-app-free control of Poputar / Populele smart fretboards over BLE.
-開放的智慧指板（Poputar 吉他 / Populele 尤克里里）藍牙控制，不依賴原廠 app。
+[English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
-**Web 版（Web Bluetooth）**：<https://jokercatz.github.io/openfret/> — Android / 桌面 Chrome、Edge；iPhone 請用 Bluefy。
+**Open, vendor-app-free Bluetooth control for Poputar / Populele smart fretboards.**
+Runs as a static web page (Web Bluetooth) — no install, no account, nothing leaves your device.
 
-## 內容
-- `docs/` — 靜態網頁（GitHub Pages）：指板 LED 控制、8 個 demo（和弦進行、歡樂頌、音階、五聲音階、掃描線、星空、跑馬燈文字、生命遊戲）、麥克風找音/調音、右手、動畫、原始封包、電量。沒有硬體時會在畫面上模擬指板。
-- `src/poputar_protocol.py` — 同協定的 Python 參考實作。
-- `notes/PROTOCOL-NOTES.md` — 協定事實、裝置辨識、逆向方法與未解問題。
-- `tests/` — Python 單元測試、JS/Python 一致性（`node tests/test_parity.mjs`）、音理/音高/封包還原（`node tests/test_music.mjs`）、無頭 Chrome 整頁測試（`tests/browser.html`，內建假吉他）。
+### ▶ Try it: <https://jokercatz.github.io/openfret/>
 
-## 狀態
-協定來自對原廠 app 的**靜態分析**，**尚未在真機驗證**。歡迎在 issue 回報實測結果（藍牙名稱、哪條弦對應哪一列、F2/F3/F5 的實際效果）。
+## Supported devices
 
-## 範圍與聲明
-- 目的是讓自己擁有的設備在原廠 app 停更後仍可使用（互通性）。
-- 本專案與原廠無關；**不包含**原廠 APK、反編譯原始碼或其資源，只有協定事實與自行撰寫的程式碼。
-- 目前只涵蓋 `FFA0` GATT 的燈號控制；麥克風判斷、課程、帳號等原廠 app 功能不在其中。
+| Device | Status | Notes |
+|---|---|---|
+| **Poputar smart guitar T2** | ✅ Verified on hardware | 6 strings × 16 frets, monochrome yellow-green LEDs. Fret bitmap (`F1`) and the four built-in effects confirmed. |
+| Other Poputar models (e.g. T1) | ❔ Untested | Same protocol expected. Please report your results. |
+| **Populele** smart ukulele | ❔ Untested | Same GATT service; the 4-string layout is not mapped yet. |
+| BLE-MIDI keyboards (No1 / No2) | ❌ Not supported | Different channel (standard BLE-MIDI); not analysed. |
+
+## Supported platforms (the static page)
+
+| Platform | Status |
+|---|---|
+| Chrome / Edge on Android, Windows, macOS, Linux | ✅ Web Bluetooth |
+| iPhone / iPad | ✅ via the [Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055) browser (Safari has no Web Bluetooth) |
+| Safari, Firefox | ⚠️ No Bluetooth — demos and microphone still run as an on-screen simulation |
+
+The page is hosted on GitHub Pages (`docs/`), is **English / 繁體中文 / 简体中文** (auto-detected, switchable), and works offline-first once loaded.
+
+## What you can do
+- Light any LED on the 6 × 16 fretboard; send right-hand strum frames; trigger the four built-in effects (breathing, merry-go-round A/B, spectrum flicker); send raw hex packets.
+- **Demos**: chord progression, Ode to Joy, scales, pentatonic box, scan line, starfield, scrolling text, Conway's Game of Life — the fretboard is a 6 × 16 LED matrix.
+- **Microphone** (runs locally): find a note on the fretboard, tuner, chord detection, chord practice.
+- No hardware? Everything is mirrored on an on-screen fretboard.
+
+## Repository
+- `docs/` — the static page (HTML + ES modules, no build step) and `i18n/*.json` translations.
+- `src/poputar_protocol.py` — Python reference implementation of the packets.
+- `notes/PROTOCOL-NOTES.md` — protocol facts, device discovery, method ([繁中](notes/PROTOCOL-NOTES.zh-TW.md) · [简中](notes/PROTOCOL-NOTES.zh-CN.md)).
+- `tests/` — unit tests, JS/Python parity, music/chord tests, i18n consistency, and a headless-Chrome page test with a fake guitar.
+- `scripts/make_zh_cn.py` — generates Simplified Chinese from the Traditional sources.
+
+```sh
+python3 tests/test_protocol.py   # or run the functions in it
+node tests/test_parity.mjs && node tests/test_music.mjs && node tests/test_chord.mjs && node tests/test_i18n.mjs
+```
+
+## Contributing
+Reports from other models are the most valuable thing: advertised Bluetooth name, which string is which, what `F2/F3/F5` look like. Translations are one JSON file in `docs/i18n/` (add the language to `LANGS` in `docs/i18n.js`).
+
+## Scope & disclaimer
+For keeping hardware you own usable after the vendor app stops being updated (interoperability). Not affiliated with the vendor.
+**No** vendor APK, decompiled source or assets are included — only protocol facts and original code.
+Only LED control over the `FFA0` GATT service is covered; the vendor's lessons, accounts and cloud features are out of scope.

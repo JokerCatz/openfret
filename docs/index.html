@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>openfret — 智慧指板控制</title>
+<title>openfret</title>
 <style>
 :root{color-scheme:dark;--bg:#14161a;--panel:#1d2025;--line:#2c3037;--fg:#e8eaed;--dim:#9aa0a6;--acc:#4ade80;--warn:#fbbf24}
 *{box-sizing:border-box}
@@ -39,97 +39,112 @@ table.fb{border-collapse:collapse;min-width:max-content}
 .meter u{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#555}
 .big{font-size:34px;font-weight:700}
 pre{margin:0;background:#101215;border-radius:8px;padding:8px;height:150px;overflow:auto;font:12px/1.5 ui-monospace,monospace;color:#c8ccd0;white-space:pre-wrap}
+table.dev{border-collapse:collapse;width:100%}.dev td,.dev th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:13px}.dev th{color:var(--dim);font-weight:600}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
 .note{color:var(--dim);font-size:12px;margin-top:8px}
-</style>
-</head>
+</style></head>
 <body>
-<h1>openfret</h1>
-<div class="sub">Poputar / Populele 智慧指板的開放控制介面 · 純前端，資料不離開你的裝置</div>
+<header>
+  <div><h1>openfret</h1><div class="sub" data-i18n="app.sub"></div></div>
+  <label><span data-i18n="lang.label"></span> <select id="lang"></select></label>
+</header>
 
 <section>
-  <h2>連線</h2>
+  <h2 data-i18n="conn.h"></h2>
   <div class="row">
-    <button id="connect" class="pri">連線藍牙</button>
-    <button id="disc" disabled>中斷</button>
-    <label><input type="checkbox" id="showall"> 顯示所有裝置（T1/T2 名稱不明時用）</label>
+    <button id="connect" class="pri" data-i18n="conn.connect"></button>
+    <button id="disc" disabled data-i18n="conn.disc"></button>
+    <label><input type="checkbox" id="showall"> <span data-i18n="conn.showall"></span></label>
   </div>
-  <div class="row"><span id="status" class="bad">未連線</span><span id="batt" class="sub"></span></div>
+  <div class="row"><span id="status" class="bad"></span><span id="batt" class="sub"></span></div>
   <div class="note" id="support"></div>
 </section>
 
 <section>
-  <h2>指板 LED（點格子選位置）</h2>
+  <h2 data-i18n="fb.h"></h2>
   <div class="row">
-    <label>模式
-      <select id="mode"><option value="left">左手 F1（按弦燈）</option><option value="striking">回饋 F5</option></select>
+    <label><span data-i18n="fb.mode"></span>
+      <select id="mode"><option value="left" data-i18n="fb.mode.left"></option><option value="striking" data-i18n="fb.mode.strike"></option></select>
     </label>
-    <label><input type="checkbox" id="auto" checked> 點擊即送出</label>
-    <button id="sendleft" class="pri">送出</button>
-    <button id="clear">全部熄滅</button>
-    <label>LED 格數 <select id="frets"></select></label>
+    <label><input type="checkbox" id="auto" checked> <span data-i18n="fb.auto"></span></label>
+    <button id="sendleft" class="pri" data-i18n="fb.send"></button>
+    <button id="clear" data-i18n="fb.clear"></button>
+    <label><span data-i18n="fb.frets"></span> <select id="frets"></select></label>
   </div>
   <div class="scroll" style="margin-top:8px"><table class="fb" id="fb"></table></div>
-  <div class="note">列＝弦 1~6（哪條是粗弦請實測後回報）；欄＝格 0（空弦，F1 會略過）~24。</div>
+  <div class="note" data-i18n="fb.note"></div>
 </section>
 
 <section>
-  <h2>Demo — 一眼看見可能性（沒連線也會在上方指板模擬顯示）</h2>
+  <h2 data-i18n="demo.h"></h2>
   <div class="row"><div id="say"></div></div>
   <div class="row">
-    <label><input type="checkbox" id="sound"> 聲音（手機音量）</label>
-    <label>跑馬燈文字 <input id="mtext" value="OPEN FRET" maxlength="24" style="width:150px"></label>
-    <label><input type="checkbox" id="flip" checked> 文字翻轉（演奏者視角）</label>
-    <button id="stop" disabled>停止</button>
+    <label><input type="checkbox" id="sound"> <span data-i18n="demo.sound"></span></label>
+    <label><span data-i18n="demo.mtext"></span> <input id="mtext" value="OPEN FRET" maxlength="24" style="width:150px"></label>
+    <label><input type="checkbox" id="flip" checked> <span data-i18n="demo.flip"></span></label>
+    <button id="stop" disabled data-i18n="demo.stop"></button>
   </div>
   <div class="demos" id="demos" style="margin-top:8px"></div>
-  <div class="note">每個 demo 都只用公開的封包格式：F1 點陣、F2/F3 右手、F4 內建動畫。指板的 6 列 × N 格就是一塊 LED 點陣。</div>
+  <div class="note" data-i18n="demo.note"></div>
 </section>
 
 <section>
-  <h2>麥克風 — 把手機的功能做回來</h2>
+  <h2 data-i18n="mic.h"></h2>
   <div class="row">
-    <label>模式 <select id="micmode"><option value="find">找音位置（彈/唱一個音，指板亮出所有位置）</option><option value="tune">調音器</option></select></label>
-    <button id="mic">開始聆聽</button>
+    <label><span data-i18n="mic.mode"></span>
+      <select id="micmode">
+        <option value="find" data-i18n="mic.find"></option><option value="tune" data-i18n="mic.tune"></option>
+        <option value="chord" data-i18n="mic.chord"></option><option value="practice" data-i18n="mic.practice"></option>
+      </select></label>
+    <button id="mic"></button>
   </div>
   <div class="row"><span class="big" id="mnote">—</span><span class="sub" id="minfo"></span></div>
   <div class="meter"><u></u><i id="mcents"></i></div>
-  <div class="note">全程在本機處理，聲音不會上傳。建議安靜環境、單音；和弦偵測尚未做。</div>
+  <div class="note" data-i18n="mic.note"></div>
 </section>
 
 <section>
-  <h2>右手（F2 / F3）與動畫</h2>
+  <h2 data-i18n="right.h"></h2>
   <div class="row" id="strs"></div>
   <div class="row">
-    <label>時長 ms <input id="beat" type="number" value="500" min="0" step="20" style="width:90px"></label>
-    <button id="sendright">送出右手</button>
-    <button id="breath">呼吸燈</button>
-    <button id="merry2">旋轉燈 A</button>
-    <button id="merry3">旋轉燈 B</button>
-    <button id="spec">頻譜閃動</button>
+    <label><span data-i18n="right.beat"></span> <input id="beat" type="number" value="500" min="0" step="20" style="width:90px"></label>
+    <button id="sendright" data-i18n="right.send"></button>
+    <button id="breath" data-i18n="right.breath"></button>
+    <button id="merry2" data-i18n="right.merryA"></button>
+    <button id="merry3" data-i18n="right.merryB"></button>
+    <button id="spec" data-i18n="right.spectrum"></button>
   </div>
 </section>
 
 <section>
-  <h2>原始封包</h2>
+  <h2 data-i18n="raw.h"></h2>
   <div class="row">
-    <input id="raw" placeholder="例：F1 00 00 …（十六進位）" style="flex:1;min-width:200px">
-    <button id="sendraw">送出</button>
+    <input id="raw" data-i18n-ph="raw.ph" style="flex:1;min-width:200px">
+    <button id="sendraw" data-i18n="raw.send"></button>
   </div>
   <div class="row" style="margin-top:8px"><pre id="log" style="flex:1"></pre></div>
 </section>
 
+<section>
+  <h2 data-i18n="dev.h"></h2>
+  <table class="dev" id="devtable"></table>
+  <div class="note"><a href="https://github.com/JokerCatz/openfret" style="color:var(--acc)" data-i18n="dev.link"></a></div>
+</section>
 <script type="module">
 import * as O from './openfret.js';
 import * as M from './music.js';
 import { DEMOS } from './demos.js';
+import * as I from './i18n.js';
+const { t } = I;
 const $ = (id) => document.getElementById(id);
 const dev = new O.Device(), synth = new M.Synth();
 const sel = new Set(), strSel = new Set();
-let frets = 16, demoAbort = null;
+let frets = 16, demoAbort = null, connName = null;
 const log = (m) => { const l = $('log'); l.textContent += m + '\n'; if (l.textContent.length > 20000) l.textContent = l.textContent.slice(-12000); l.scrollTop = l.scrollHeight; };
 
-$('support').textContent = navigator.bluetooth ? ''
-  : '此瀏覽器不支援 Web Bluetooth：請用 Android / 桌面版 Chrome 或 Edge；iPhone 請用 Bluefy。Demo 與麥克風仍可在畫面上模擬。';
+await I.init();
+$('lang').innerHTML = Object.entries(I.LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('lang').value = I.lang();
 
 // ---- fretboard (input + simulator)
 const fb = $('fb');
@@ -142,7 +157,7 @@ function applyFrets() {
   fb.querySelectorAll('.cell').forEach(c => c.classList.toggle('off', +c.dataset.k.split(':')[1] > frets));
 }
 $('frets').onchange = applyFrets; applyFrets();
-function setLit(pairs) {   // mirror a frame on screen
+function setLit(pairs) {
   sel.clear(); pairs.forEach(([s, f]) => sel.add(s + ':' + f));
   fb.querySelectorAll('.cell').forEach(c => c.classList.toggle('on', sel.has(c.dataset.k)));
 }
@@ -154,14 +169,6 @@ fb.addEventListener('click', (e) => {
 });
 const pairs = () => [...sel].map(k => k.split(':').map(Number));
 const frame = () => ($('mode').value === 'left' ? O.left : O.striking)(pairs());
-
-// ---- right-hand string buttons
-$('strs').innerHTML = [1,2,3,4,5,6].map(s => `<button class="sbtn" data-s="${s}">弦 ${s}</button>`).join('');
-$('strs').addEventListener('click', (e) => {
-  const b = e.target.closest('.sbtn'); if (!b) return;
-  const s = +b.dataset.s; strSel.has(s) ? strSel.delete(s) : strSel.add(s);
-  b.classList.toggle('on', strSel.has(s));
-});
 
 // ---- transmit: left frames are latest-wins (drop stale), others keep order
 const q = { left: null, other: [], busy: false };
@@ -176,7 +183,7 @@ async function pump() {
   } finally { q.busy = false; }
 }
 function tx(u8, { quiet = false } = {}) {
-  if (!quiet) log('→ ' + O.hex(u8) + (dev.wr ? '' : '  (未連線，僅預覽)'));
+  if (!quiet) log('→ ' + O.hex(u8) + (dev.wr ? '' : '  ' + t('log.preview')));
   if (u8[0] === 0xF1 || u8[0] === 0xF5) q.left = u8; else q.other.push(u8);
   return pump();
 }
@@ -190,14 +197,14 @@ $('merry3').onclick = () => tx(O.merryGoRound(3));
 $('spec').onclick = () => tx(O.spectrum());
 $('sendraw').onclick = () => {
   const b = $('raw').value.trim().split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 16));
-  if (!b.length || b.some(Number.isNaN)) return log('✗ 十六進位格式錯誤');
+  if (!b.length || b.some(Number.isNaN)) return log('✗ ' + t('raw.bad'));
   tx(Uint8Array.from(b));
 };
 
 // ---- demos
 const ctx = (signal) => ({
   signal, get frets() { return frets; },
-  say: (t) => { $('say').textContent = t; },
+  say: (s) => { $('say').textContent = s; },
   light: (p) => { p = p.filter(([, f]) => f <= frets); setLit(p); tx(O.left(p), { quiet: true }); },
   strum: (strs, ms) => tx(O.right(strs, ms), { quiet: true }),
   note: (m, d) => { if ($('sound').checked) synth.note(m, d); },
@@ -208,68 +215,110 @@ const ctx = (signal) => ({
 });
 async function runDemo(d) {
   demoAbort?.abort(); demoAbort = new AbortController();
-  const my = demoAbort; $('stop').disabled = false; log('▶ ' + d.title);
+  const my = demoAbort; $('stop').disabled = false; log('▶ ' + t(`demo.${d.id}.t`));
   try { await d.run(ctx(my.signal)); }
   catch (e) { if (e.name !== 'AbortError') log('✗ ' + e.message); }
   if (demoAbort === my) { demoAbort = null; $('stop').disabled = true; $('say').textContent = ''; setLit([]); tx(O.clearAll(), { quiet: true }); }
 }
 $('stop').onclick = () => demoAbort?.abort();
-$('demos').innerHTML = DEMOS.map(d => `<div class="card"><b>${d.title}</b><span>${d.desc}</span><button data-id="${d.id}" class="pri">播放</button></div>`).join('');
 $('demos').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) runDemo(DEMOS.find(d => d.id === b.dataset.id)); });
 
-// ---- microphone
+// ---- microphone: find note / tuner / chord detection / chord practice
+const PRACTICE = ['C', 'G', 'Am', 'F', 'Em', 'D', 'A', 'Dm', 'E'];
 let mic = null;
+const showChordLeds = (name) => { const p = M.CHORDS[name] ? M.chordPairs(name).filter(([, f]) => f <= frets) : []; setLit(p); tx(O.left(p), { quiet: true }); };
+function micReset() { $('mnote').textContent = '—'; $('minfo').textContent = ''; $('mcents').style.left = '50%'; }
 $('mic').onclick = async () => {
   if (mic) { mic.stop(); return; }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-  catch (e) { return log('✗ 麥克風：' + e.message); }
+  catch (e) { return log('✗ ' + t('mic.denied', { msg: e.message })); }
   const ac = new (window.AudioContext || window.webkitAudioContext)();
-  const an = ac.createAnalyser(); an.fftSize = 4096; ac.createMediaStreamSource(stream).connect(an);
-  const buf = new Float32Array(an.fftSize); let last = null, streak = 0, quiet = 0, timer;
-  mic = { stop() { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); ac.close(); mic = null; $('mic').textContent = '開始聆聽'; $('mnote').textContent = '—'; $('minfo').textContent = ''; $('mcents').style.left = '50%'; } };
-  $('mic').textContent = '停止聆聽';
+  const an = ac.createAnalyser(); an.fftSize = 16384; ac.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  let last = null, streak = 0, quiet = 0, tick = 0, timer, target = null, hits = 0, lockUntil = 0, lastMode = null;
+  const nextTarget = () => { let n; do { n = PRACTICE[Math.floor(Math.random() * PRACTICE.length)]; } while (n === target && PRACTICE.length > 1); target = n; hits = 0; showChordLeds(n); $('mnote').textContent = t('mic.practice.target', { name: n }); $('minfo').textContent = ''; };
+  mic = { stop() { clearInterval(timer); stream.getTracks().forEach(x => x.stop()); ac.close(); mic = null; setMicLabel(); micReset(); setLit([]); tx(O.clearAll(), { quiet: true }); } };
+  setMicLabel();
   timer = setInterval(() => {
-    an.getFloatTimeDomainData(buf);
-    const r = M.detectPitch(buf, ac.sampleRate);
-    if (!r) { if (++quiet > 12 && last !== null) { last = null; streak = 0; $('mnote').textContent = '—'; $('minfo').textContent = ''; if ($('micmode').value === 'find') { setLit([]); tx(O.clearAll(), { quiet: true }); } } return; }
+    an.getFloatTimeDomainData(buf); tick++;
+    const mode = $('micmode').value;
+    if (mode !== lastMode) { lastMode = mode; micReset(); setLit([]); tx(O.clearAll(), { quiet: true }); last = null; streak = 0; if (mode === 'practice') nextTarget(); }
+    if (mode === 'chord' || mode === 'practice') {
+      if (tick % 4) return;                       // ~4 Hz
+      if (performance.now() < lockUntil) return;
+      const r = M.detectChord(buf, ac.sampleRate);
+      if (mode === 'chord') {
+        if (!r || r.score < 0.7) { if (++quiet > 6) { micReset(); setLit([]); tx(O.clearAll(), { quiet: true }); } return; }
+        quiet = 0; $('mnote').textContent = r.name; $('minfo').textContent = t('mic.chord.info', { pct: Math.round(r.score * 100) });
+        showChordLeds(r.name); return;
+      }
+      const same = r && r.score > 0.8 && (r.name === target || (M.CHORDS[target] && (() => { const w = new Set(M.chordNotes(target).filter(x => x !== null).map(x => x % 12)), g = M.pcsOf(r.root, r.type); return w.size === g.size && [...w].every(x => g.has(x)); })()));
+      hits = same ? hits + 1 : 0;
+      if (hits >= 2) { $('mnote').textContent = t('mic.practice.ok', { name: target }); tx(O.spectrum(), { quiet: true }); lockUntil = performance.now() + 1600; setTimeout(() => { if (mic && $('micmode').value === 'practice') nextTarget(); }, 1600); }
+      return;
+    }
+    const r = M.detectPitch(buf.subarray(buf.length - 4096), ac.sampleRate);
+    if (!r) { if (++quiet > 12 && last !== null) { last = null; streak = 0; micReset(); if (mode === 'find') { setLit([]); tx(O.clearAll(), { quiet: true }); } } return; }
     quiet = 0; const n = M.freqToNote(r.freq);
     $('mnote').textContent = M.noteName(n.midi);
     $('mcents').style.left = (50 + Math.max(-50, Math.min(50, n.cents))) + '%';
-    if ($('micmode').value === 'tune') {
+    if (mode === 'tune') {
       const dist = (s) => 12 * Math.log2(r.freq / M.midiToFreq(M.OPEN[s]));
       const best = [1,2,3,4,5,6].map(s => [s, dist(s)]).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))[0];
       const c = Math.round(100 * best[1]);
-      $('minfo').textContent = `最接近 ${best[0]} 弦 ${M.noteName(M.OPEN[best[0]])}　${c > 0 ? '偏高 +' : c < 0 ? '偏低 ' : ''}${c} 音分`;
+      $('minfo').textContent = t('mic.tune.info', { s: best[0], n: M.noteName(M.OPEN[best[0]]), dir: c > 2 ? t('mic.sharp') : c < -2 ? t('mic.flat') : t('mic.intune'), c: Math.abs(c) < 3 ? '' : c });
       $('mcents').style.left = (50 + Math.max(-50, Math.min(50, c / 2))) + '%';
       return;
     }
     if (n.midi === last) streak++; else { last = n.midi; streak = 1; }
     if (streak === 3) {
       const pos = M.positionsOf(n.midi, frets);
-      $('minfo').textContent = pos.length ? pos.map(([s, f]) => `${s}弦${f ? f + '格' : '空弦'}`).join('　') : '超出指板範圍';
+      $('minfo').textContent = pos.length ? pos.map(([s, f]) => f ? t('mic.pos', { s, f }) : t('mic.open', { s })).join('   ') : t('mic.out');
       const lit = pos.filter(([, f]) => f >= 1); setLit(lit); tx(O.left(lit), { quiet: true });
     }
   }, 60);
 };
+function setMicLabel() { $('mic').textContent = t(mic ? 'mic.stop' : 'mic.start'); }
 
 // ---- device
 dev.addEventListener('notify', (e) => {
   const { raw, parsed } = e.detail; log('← ' + O.hex(raw));
-  if (parsed) $('batt').textContent = '電量原始值 ' + parsed.battery;
+  if (parsed) { battRaw = parsed.battery; renderConn(); }
 });
 dev.addEventListener('warn', (e) => log('! ' + e.detail));
-dev.addEventListener('disconnect', () => { setConn(false); log('已中斷'); });
-function setConn(on, name) {
-  $('status').textContent = on ? '已連線：' + name : '未連線';
+dev.addEventListener('disconnect', () => { connName = null; battRaw = null; renderConn(); log(t('log.disconnected')); });
+let battRaw = null;
+function renderConn() {
+  const on = connName !== null;
+  $('status').textContent = on ? t('conn.on', { name: connName }) : t('conn.off');
   $('status').className = on ? 'ok' : 'bad';
   $('connect').disabled = on; $('disc').disabled = !on;
+  $('batt').textContent = battRaw !== null ? t('conn.batt', { v: battRaw }) : '';
 }
 $('connect').onclick = async () => {
-  try { const n = await dev.connect({ showAll: $('showall').checked }); setConn(true, n || '(無名稱)'); log('已連線 ' + n); }
+  try { const n = await dev.connect({ showAll: $('showall').checked }); connName = n || t('conn.noname'); renderConn(); log(t('log.connected', { name: n })); }
   catch (e) { log('✗ ' + e.message); }
 };
 $('disc').onclick = () => dev.disconnect();
+
+// ---- language-dependent rendering
+function renderStatic() {
+  I.apply();
+  $('support').textContent = navigator.bluetooth ? '' : t('conn.unsupported');
+  $('strs').innerHTML = [1,2,3,4,5,6].map(s => `<button class="sbtn${strSel.has(s) ? ' on' : ''}" data-s="${s}">${t('right.str', { n: s })}</button>`).join('');
+  $('demos').innerHTML = DEMOS.map(d => `<div class="card"><b>${t(`demo.${d.id}.t`)}</b><span>${t(`demo.${d.id}.d`)}</span><button data-id="${d.id}" class="pri">${t('demo.play')}</button></div>`).join('');
+  const rows = ['dev.t2', 'dev.poputar', 'dev.populele', 'dev.midi', 'dev.web'].map(k => t(k).split('|'));
+  $('devtable').innerHTML = '<tr>' + t('dev.th').split('|').map(x => `<th>${x}</th>`).join('') + '</tr>' + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  setMicLabel(); renderConn();
+}
+$('strs').addEventListener('click', (e) => {
+  const b = e.target.closest('.sbtn'); if (!b) return;
+  const s = +b.dataset.s; strSel.has(s) ? strSel.delete(s) : strSel.add(s);
+  b.classList.toggle('on', strSel.has(s));
+});
+$('lang').onchange = async () => { await I.init($('lang').value); renderStatic(); };
+renderStatic();
 </script>
 </body>
 </html>

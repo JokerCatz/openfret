@@ -19,3 +19,11 @@ def test_misc():
 def test_beat_and_clear():
     assert p.beat_ms(1.0) == 1000 and p.right([2], beat=p.beat_ms(0.5))[7] == 25
     assert p.clear_all() == p.left([]) == p.custom(2)
+
+
+if __name__ == "__main__":
+    n = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn(); n += 1
+    print(f"python tests ok ({n})")
